@@ -3,13 +3,17 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const bodyParser = require('body-parser');
+const path = require('path'); // <--- IMPORT THIS MODULE
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(bodyParser.json());
-app.use(express.static('public'));
+
+// --- FIX 1: Use Absolute Path for Static Files ---
+// This ensures Render finds the 'public' folder correctly
+app.use(express.static(path.join(__dirname, 'public')));
 
 // MongoDB Connection
 mongoose.connect(process.env.MONGO_URI)
@@ -35,14 +39,12 @@ function analyzeBatterySystem(v, i, t, soc) {
     let status = "Optimal - Stable";
     let maintenance = false;
     
-    // 1. LOAD THRESHOLDS (Strict Limits)
+    // 1. LOAD THRESHOLDS
     const MAX_VOLT = parseFloat(process.env.VOLT_HIGH_LIMIT) || 3.7;
     const MIN_VOLT = parseFloat(process.env.VOLT_LOW_LIMIT) || 1.2;
     const MAX_TEMP = parseFloat(process.env.TEMP_CRITICAL) || 45;
 
-    // 2. CRITICAL CHECKS (Violations Only)
-    // We ignore minor fluctuations inside the safe zone (1.2V - 3.7V)
-    
+    // 2. CRITICAL CHECKS
     if (v === 0 || v < 0.1) {
         status = "❌ DEAD BATTERY / DISCONNECTED";
         maintenance = true;
@@ -59,9 +61,7 @@ function analyzeBatterySystem(v, i, t, soc) {
         status = "🔥 OVERHEATING - STOP IMMEDIATELY";
         maintenance = true;
     }
-    // Normal Operation Handling
     else {
-        // Check for "Warning" zones (Close to limits but not violating)
         if (v > (MAX_VOLT - 0.1)) {
             status = "Warning: High Voltage (Near Limit)";
         } else if (v < (MIN_VOLT + 0.2)) {
@@ -81,7 +81,6 @@ app.post('/api/upload', async (req, res) => {
 
         const analysis = analyzeBatterySystem(voltage, current, temperature, soc);
 
-        // Add simplified prediction text (Placeholder for full HW algo if needed)
         const prediction = analysis.maintenance 
             ? "Action Required Immediately" 
             : "Trend Stable - No Issues Predicted";
@@ -112,4 +111,14 @@ app.get('/api/latest', async (req, res) => {
     }
 });
 
-app.listen(PORT, () => console.log(`🚀 Server running on http://localhost:${PORT}`));
+// --- FIX 2: Explicit Route for Index.html ---
+// If the user visits the root URL, explicitly send the index.html file
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// --- FIX 3: Bind to 0.0.0.0 ---
+// Important for cloud containers
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 Server running on Port ${PORT}`);
+});
