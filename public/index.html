@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EV Crystal Monitor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="glass-container">
+        
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>EV CORE</h1>
+                <p>AI POWERED TELEMETRY</p>
+            </div>
+
+            <div class="audio-control">
+                <label class="switch">
+                    <input type="checkbox" id="audio-toggle">
+                    <span class="slider round"></span>
+                </label>
+                <span id="audio-label">SOUND OFF</span>
+            </div>
+
+            <div class="ai-status-card glass-panel">
+                <h3>AI DIAGNOSTICS</h3>
+                <div class="status-indicator" id="status-dot"></div>
+                <h2 id="ai-condition">SYSTEM STABLE</h2>
+                <p id="ai-prediction">Analyzing future trends...</p>
+            </div>
+        </aside>
+
+        <main class="dashboard">
+            
+            <div class="cards-grid">
+                <div class="glass-card">
+                    <div class="card-icon">⚡</div>
+                    <div class="card-info">
+                        <h3>VOLTAGE</h3>
+                        <h2 id="volt-display">--</h2>
+                        <span class="unit">VOLTS</span>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-icon">🔌</div>
+                    <div class="card-info">
+                        <h3>CURRENT</h3>
+                        <h2 id="curr-display">--</h2>
+                        <span class="unit">AMPS</span>
+                    </div>
+                </div>
+
+                <div class="glass-card" id="card-temp">
+                    <div class="card-icon">🌡️</div>
+                    <div class="card-info">
+                        <h3>TEMP</h3>
+                        <h2 id="temp-display">--</h2>
+                        <span class="unit">CELSIUS</span>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-icon">🔋</div>
+                    <div class="card-info">
+                        <h3>BATTERY</h3>
+                        <h2 id="soc-display">--</h2>
+                        <span class="unit">PERCENT</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel graph-section">
+                <h3>LIVE VOLTAGE FLUCTUATION</h3>
+                <div class="chart-wrapper">
+                    <canvas id="batteryChart"></canvas>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
